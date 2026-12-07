@@ -1,0 +1,72 @@
+\documentclass[]{article}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor} 
+\usepackage[italian]{babel}
+
+%opening
+\title{\textbf{Approcci alla Star-Nebula Decomposition e alla segmentazione di nebulose in Astrofotografia}}
+\author{Damiano Trovato}
+\date{}
+\geometry{
+	a4paper,
+	total={160mm,260mm},
+	left=20mm,
+	top=18mm,
+}
+\newcommand{\dt}[1]{\textcolor{red}{#1}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Nell'astrofotografia processare separatamente i corpi più luminosi (come le stelle) e i meno luminosi (come le nebulose) è fondamentale per consentire la miglior resa possibile dell'immagine; operare direttamente sull'immagine che li include entrambi rischia infatti di non consentirne l'opportuna visibilità (nascondere segnali poco intensi o saturare quelli già molto intensi). Si predilige quindi un primo passaggio di separazione in due layer separati, ossia un'immagine \textit{starless} e una \textit{star mask}. Nel contesto delle immagini di nebulose, chiameremo il task \textit{Star-Nebula Decomposition}. \dt{Studiamo poi alcuni approcci alla segmentazione delle immagini per estrarre le nebulose... }
+\end{abstract}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\part{Star-Nebula Decomposition}
+
+\section{Introduzione al task}
+I corpi celesti che possono essere catturati da scatti di astrofotografia sono oggetti di \textbf{intensità luminosa estremamente variabile}: si va dalle stelle e ai pianeti più luminosi, fino alle nebulose e alle galassie molto lontane alle quali corrispondono segnali molto deboli. Il passaggio di stacking delle immagini catturate per ridurre il rumore e aumentare la visibilità è fuori dal nostro scope; ci concentriamo invece sull'elaborazione dell'immagine ottenuta dopo questo passaggio. Per massimizzare la qualità dell'immagine ottenuta alla fine del post-processing, sarebbe opportuno poter operare separatamente sui corpi più luminosi e su quelli meno luminosi, in modo da scegliere con cura le strategie di denoising, di contrast stretching e in generale di enhancing dell'immagine. Per questo esiste un passaggio chiamato \textbf{Star-Nebula Decomposition}, o  \textbf{star removal}.
+%
+\begin{figure}[tbph]
+	\centering
+	\includegraphics[width=1\linewidth]{images/example.png}
+	\caption{Esempio di Star-Nebula Decomposition, (a) la cattura originale, (b) l'immagine starless, (c) la star mask. (b) e (c) sono state ottenute usando StarNet2. Lo scatto cattura la nebulosa  ``Testa di Strega'' nella costellazione di Eridano, fotografata l'11 novembre 2023, tratto da \url{https://star-hunter.ru/en/how-to-remove-stars-from-image/}.}
+	\label{fig:example}
+\end{figure}
+
+Ciò che desideriamo ottenere da questo passaggio sono quindi due layer: un'immagine \textbf{starless} che garantisce quindi la visibilità dei corpi meno intensi, e una maschera contenente le stelle, detta appunto \textbf{star mask}. Idealmente i due layer ottenuti sono processati separatemente e poi uniti in una sola immagine.
+
+\section{Il lavoro realizzato}
+
+\subsection{Approcci sperimentati}
+
+\subsection{Metriche di valutazione e stato dell'arte}
+Vista la natura del task, è difficile affidarsi ad una metrica di valutazione oggettiva per capire la qualità degli approcci sperimentati. Bisogna quindi ricorrere a metriche di valutazione soggettive fornite da un campione di persone. Lo \textbf{stato dell'arte} in questo task è spesso basato su tecniche di deep learning, quindi tra i risultati da valutare verrà inserito anche l'output ottenuto da \textbf{StarNet2}, un software gratuito basato su reti neurali che rimuove automaticamente le stelle dalle immagini astronomiche.
+Utilizziamo quindi il test \textbf{Double Stimulus Continuos Quality Scale} (DSCQS): questo richiede in realtà l'esistenza di un ground truth, però non essendo questa una valutazione di un algoritmo di compressione, modifichiamo leggermente il metodo.
+L'osservatore non è messo di fronte a due immagini, ma a tre:
+\begin{enumerate}
+	\item \textbf{l'input}, che aiuta a dare contesto, facendo capire l'obiettivo dell'algoritmo che stiamo valutando;
+	\item \textbf{l'output di StarNet2}, che farà da baseline stato dell'arte;
+	\item \textbf{l'output dell'algoritmo} di star removal che stiamo valutando.
+\end{enumerate}
+L'immagine input sarà sempre al centro, mentre le altre due saranno casualmente poste a sinistra e a destra. La scala di valutazione per ciascuna delle due immagini sarà la scala in figura~\ref{fig:scaledscqs}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.4\linewidth]{images/scaleDSCQS}
+	\caption{Scala di valutazione per il test DSCQS.}
+	\label{fig:scaledscqs}
+\end{figure}
+
+
+
+\end{document}

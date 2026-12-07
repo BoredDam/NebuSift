@@ -48,6 +48,12 @@ Ciò che desideriamo ottenere da questo passaggio sono quindi due layer: un'imma
 \section{Il lavoro realizzato}
 
 \subsection{Approcci sperimentati}
+\begin{itemize}
+	\item Approccio basato su filtro mediano e differenza;
+	\item Approccio basato su Otsu e morfologia delle immagini;
+	\item Approccio con trasformata di Fourier e low-pass filter / filtro di Notch;
+	\item ...
+\end{itemize}
 
 \subsection{Metriche di valutazione e stato dell'arte}
 Vista la natura del task, è difficile affidarsi ad una metrica di valutazione oggettiva per capire la qualità degli approcci sperimentati. Bisogna quindi ricorrere a metriche di valutazione soggettive fornite da un campione di persone. Lo \textbf{stato dell'arte} in questo task è spesso basato su tecniche di deep learning, quindi tra i risultati da valutare verrà inserito anche l'output ottenuto da \textbf{StarNet2}, un software gratuito basato su reti neurali che rimuove automaticamente le stelle dalle immagini astronomiche.
@@ -58,14 +64,16 @@ L'osservatore non è messo di fronte a due immagini, ma a tre:
 	\item \textbf{l'output di StarNet2}, che farà da baseline stato dell'arte;
 	\item \textbf{l'output dell'algoritmo} di star removal che stiamo valutando.
 \end{enumerate}
-L'immagine input sarà sempre al centro, mentre le altre due saranno casualmente poste a sinistra e a destra. La scala di valutazione per ciascuna delle due immagini sarà la scala in figura~\ref{fig:scaledscqs}.
-
+L'immagine input sarà sempre al centro, mentre le altre due saranno casualmente poste a sinistra e a destra. La scala di valutazione per ciascuna delle due immagini sarà quella in figura~\ref{fig:scaledscqs}.
+%
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.4\linewidth]{images/scaleDSCQS}
 	\caption{Scala di valutazione per il test DSCQS.}
 	\label{fig:scaledscqs}
 \end{figure}
+%
+Le immagini mostrate ai soggetti saranno sia le immagini starless, che le star mask.
 
 
 

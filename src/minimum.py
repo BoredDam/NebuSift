@@ -20,7 +20,18 @@ def _argv_unpack(min_argv):
 
 def main():
     
-    _ , file_name, w_size = argv_unpack(MIN_ARGV)
+    print('''
+this code is part of a project known as "NebuSift".  
+what im trying to achieve is a way do star-removal from Nebulosae images, 
+without neural networks (tool as StarNet++ or StarNet2). lets pray for the best :'D
+
+MINIMUM FILTER BASED
+in this attempt we use a naive approach, by using the minimum filter, 
+a order-statistic-based filter.
+''')
+
+
+    _ , file_name, w_size = _argv_unpack(MIN_ARGV)
     w_size = int(w_size)
 
     print(f'using window of size {w_size}')
@@ -36,6 +47,7 @@ def main():
     out_arr = minimum_filter(arr, size=(w_size, w_size, 1))
 
     arr_as_img_show(out_arr, "output image - MINIMUM FILTER")
+
 
 if __name__ == '__main__':
     main()

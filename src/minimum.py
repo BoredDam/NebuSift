@@ -8,11 +8,11 @@ MIN_ARGV = 3
 
 IMG_FOLDER_PATH = "./assets/"
 
-def argv_unpack(min_argv):
+def _argv_unpack(min_argv):
     ARGV = sys.argv
 
     if len(ARGV) < MIN_ARGV:
-        print('not enough arguments')
+        print(f'right usage: {ARGV[0]}, <file_name>, <filter size>')
         exit(1)
 
     return ARGV

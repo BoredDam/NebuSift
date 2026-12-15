@@ -48,7 +48,8 @@ a order-statistic-based filter.
 
     star_mask = np.clip(arr - starless, 0.0, 1.0)
 
-    arr_as_img_show(out_arr, "output image - MINIMUM FILTER")
+    arr_as_img_show(starless, "starless image - MINIMUM FILTER")
+    arr_as_img_show(star_mask, "star-mask - MINIMUM FILTER")
 
 
 if __name__ == '__main__':

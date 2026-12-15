@@ -1,0 +1,1 @@
+IMG_FOLDER_PATH = "./assets/"

@@ -2,11 +2,11 @@ import sys
 import numpy as np
 from utils.in_out import *
 from scipy.ndimage import minimum_filter
+from utils.constants import IMG_FOLDER_PATH
 
 
 MIN_ARGV = 3
 
-IMG_FOLDER_PATH = "./assets/"
 
 def _argv_unpack(min_argv):
     ARGV = sys.argv
@@ -51,4 +51,3 @@ a order-statistic-based filter.
 
 if __name__ == '__main__':
     main()
-

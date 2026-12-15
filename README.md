@@ -9,4 +9,10 @@ The layers we obtain from this process can then be used for a cleaner approach t
 State of art approaches are based on neural networks-based software, such as StarNet2.
 With this project we try alternative non-AI approaches to this task.
 
+## Minimum filter based approach
+
+```
+python3 src/minimum.py Witch-head-nebula.tif 6
+```
+
 > *Project for my Multimedia and laboratory course (LM-18, University of Catania).*

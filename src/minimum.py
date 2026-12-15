@@ -44,7 +44,9 @@ a order-statistic-based filter.
 
     arr_as_img_show(arr, "input image")
 
-    out_arr = minimum_filter(arr, size=(w_size, w_size, 1))
+    starless = minimum_filter(arr, size=(w_size, w_size, 1))
+
+    star_mask = np.clip(arr - starless, 0.0, 1.0)
 
     arr_as_img_show(out_arr, "output image - MINIMUM FILTER")
 

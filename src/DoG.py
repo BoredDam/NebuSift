@@ -52,7 +52,7 @@ DIFFERENCE OF GAUSSIAN -> INPAINTING
 ''')
 
 
-    _ , file_name, w_size, alpha = _argv_unpack(MIN_ARGV)
+    _ , file_name, w_size, gaussian_sigma, threshold_mul, halo_rad = _argv_unpack(MIN_ARGV)
     w_size = int(w_size)
     alpha = float(alpha)
 
@@ -66,7 +66,7 @@ DIFFERENCE OF GAUSSIAN -> INPAINTING
 
     arr_as_img_show(arr, "input image")
     
-    starless = remove_stars_fast(arr)
+    starless = remove_stars_fast(arr, gaussian_sigma, threshold_mul, halo_rad)
     star_mask = np.clip(arr - starless, 0.0, 1.0)
     
     arr_as_img_show(starless, "starless image")

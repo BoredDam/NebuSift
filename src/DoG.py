@@ -52,11 +52,9 @@ DIFFERENCE OF GAUSSIAN -> INPAINTING
 ''')
 
 
-    _ , file_name, w_size, gaussian_sigma, threshold_mul, halo_rad = _argv_unpack(MIN_ARGV)
-    w_size = int(w_size)
-    alpha = float(alpha)
+    _ , file_name, gaussian_sigma, threshold_mul, halo_rad = _argv_unpack(MIN_ARGV)
 
-    print(f'using window of size {w_size}')
+    gaussian_sigma, threshold_mul, halo_rad = float(gaussian_sigma), float(threshold_mul), float(halo_rad)
 
     img_path = IMG_FOLDER_PATH + file_name
     arr = read_image_and_norm(img_path)

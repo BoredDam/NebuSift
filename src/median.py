@@ -26,7 +26,7 @@ what im trying to achieve is a way do star-removal from Nebulosae images,
 without neural networks (tool as StarNet++ or StarNet2). lets pray for the best :'D
 
 MEDIAN FILTER BASED
-in this attempt we use a naive approach, by using the minimum filter, 
+in this attempt we use a naive approach, by using the median filter, 
 a order-statistic-based filter.
 ''')
 

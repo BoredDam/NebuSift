@@ -2,11 +2,12 @@
 \usepackage{graphicx}
 \usepackage{geometry}
 \usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
 \usepackage{xcolor} 
 \usepackage[italian]{babel}
 
 %opening
-\title{\textbf{Approcci alla Star-Nebula Decomposition e alla segmentazione di nebulose in Astrofotografia}}
+\title{\textbf{Tecniche non basate su Machine Learning per la Star-Nebula Decomposition}}
 \author{Damiano Trovato}
 \date{}
 \geometry{
@@ -31,9 +32,9 @@ Nell'astrofotografia processare separatamente i corpi più luminosi (come le ste
 
 \newpage
 
-\part{Star-Nebula Decomposition}
+\section{Introduzione al lavoro}
 
-\section{Introduzione al task}
+\subsection{Star Removal}
 I corpi celesti che possono essere catturati da scatti di astrofotografia sono oggetti di \textbf{intensità luminosa estremamente variabile}: si va dalle stelle e ai pianeti più luminosi, fino alle nebulose e alle galassie molto lontane alle quali corrispondono segnali molto deboli. Il passaggio di stacking delle immagini catturate per ridurre il rumore e aumentare la visibilità è fuori dal nostro scope; ci concentriamo invece sull'elaborazione dell'immagine ottenuta dopo questo passaggio. Per massimizzare la qualità dell'immagine ottenuta alla fine del post-processing, sarebbe opportuno poter operare separatamente sui corpi più luminosi e su quelli meno luminosi, in modo da scegliere con cura le strategie di denoising, di contrast stretching e in generale di enhancing dell'immagine. Per questo esiste un passaggio chiamato \textbf{Star-Nebula Decomposition}, o  \textbf{star removal}.
 %
 \begin{figure}[tbph]
@@ -45,14 +46,14 @@ I corpi celesti che possono essere catturati da scatti di astrofotografia sono o
 
 Ciò che desideriamo ottenere da questo passaggio sono quindi due layer: un'immagine \textbf{starless} che garantisce quindi la visibilità dei corpi meno intensi, e una maschera contenente le stelle, detta appunto \textbf{star mask}. Idealmente i due layer ottenuti sono processati separatemente e poi uniti in una sola immagine.
 
-\section{Il lavoro realizzato}
+\newpage
 
 \subsection{Approcci sperimentati}
+Tra gli approcci sperimentati per questo lavoro, abbiamo:
 \begin{itemize}
-	\item Approccio basato su filtro mediano e differenza;
-	\item Approccio basato su Otsu e morfologia delle immagini;
-	\item Approccio con trasformata di Fourier e low-pass filter / filtro di Notch;
-	\item ...
+	\item approccio naive basato su filtri di rango;
+	\item approccio basato su differenza di gaussiana e morfologia delle immagini;
+    \item approccio basato sul deep learning, da usare come confronto dello stato dell'arte, come vedremo nel prossimo paragrafo.
 \end{itemize}
 
 \subsection{Metriche di valutazione e stato dell'arte}
@@ -75,6 +76,92 @@ L'immagine input sarà sempre al centro, mentre le altre due saranno casualmente
 %
 Le immagini mostrate ai soggetti saranno sia le immagini starless, che le star mask.
 
+\subsection{Preprocessing}
+L'unico passaggio di preprocessing comune a tutte le foto è la normalizzazione nel range $[0,1]$, in modo da generalizzare il codice con maggiore semplicità.
+\newpage
+\section{Approcci basati su filtri di rango}
+Gli approcci basati su \textbf{filtri di rango} sono molto \textbf{semplici} e prevedibili, in quanto presentano solamente \textbf{una variabile} ossia la $w$. A differenza dei filtri basati su medie non creano colori che non sono già presenti all'interno della finestra che osservano, per cui funzionano molto bene nel caso del rumore impulsivo (caso in cui i filtri di media andrebbero invece a essere influenzati dagli outlier della finestra).
+Non sono filtri applicabili tramite convoluzione, però sono comunque abbastanza veloci e parallelizzabili. 
 
+Esistono però vari problemi legati a questi filtri: le stelle non coprono singoli pixel, ma sono oggetti a forma di disco e di dimensione variabile, spesso anche molto grande. La dimensione della finestra $w$ deve quindi essere spinta a valori maggiori o uguali al diametro della stella più grande nell'immagine . I filtri però agiscono su tutta l'immagine, modificando l'immagine in maniera molto invasiva, come vedremo a breve. Bisogna trovare quindi un valore di $w$ minimo che rimuova con successo le principali stelle dell'immagine fornita.
 
+%filtri di minimo e di media tendono rispettivamente a scurire e a sfocare l'immagine di input, soprattutto per \verb|window_size| molto alte.
+Considereremo l'output del filtro di rango $I' = \textsc{RankFilter}(I, w)$ come l'immagine starless, e calcoleremo la star mask come 
+\begin{equation}
+    I'_\star = \textsc{Clip}(I - I'), 0, 1),
+\end{equation}
+per garantire che la starmask sia ancora in $[0,1]$.
+
+\subsection{Filtro mediano}
+Il filtro mediano sostituisce il valore al centro della finestra di dimensione $w\times w$ con il \textbf{mediano della finestra}. Data una finestra di dimensione $w\times w$, contenente quindi $w^2$ elementi, il filtro mediano rimuove il pixel di una stella correttamente se e solo se sono presenti almeno $w^2/2$ pixel di sfondo; per questo la $w$ deve essere spinta a valori abbastanza grandi per garantire che i centri delle stelle vengano rimossi in maniera opportuna. Presenta però due importanti criticità:
+\begin{itemize}
+    \item \textbf{non rimuove il bagliore delle stelle}, il disco luminoso attorno alle stelle ha infatti un valore a metà tra i suoi vicini\footnote{In altre parole, essendo il bagliore una sorta di gradiente tra sfondo e stella, naturalmente rimane preservato dal filtro mediano.};
+    \item \textbf{introduce sfocatura} che al crescere di $w$ diventa via via sempre più disastrosa. Questo è estremamente problematico, perché i valori di $w$ del filtro mediano devono essere molto grandi per rimuovere il centro delle stelle. In figura~\ref{fig:median} un esempio di finestra per rimuovere una stella a forma di disco.
+    \begin{figure}[tbph]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/median}
+        \caption{In viola lo sfondo, in giallo la stella, di cui in rosso il centro. Per rimuovere il pixel centrale tramite filtro mediano, è richiesta una finestra grande quanto l'intero quadrante in figura.}
+        \label{fig:median}
+    \end{figure}
+   %
+    Inoltre non si sta considerando l'eventuale presenza di altre stelle vicine, per cui il filtro mediano potrebbe fornire risultati diversi da quelli desiderati. La sfocatura introdotta con $w$ così alti è fin troppo visibile.
+\end{itemize}
+Il filtro mediano da solo non fornisce risultati ottimi, è fortemente distruttivo sull'immagine starless.
+
+\subsection{Filtro di minimo}
+Il filtro di minimo sostituisce il valore al centro della finestra di dimensione $w\times w$ con il \textbf{minimo della finestra}. Questo permette di ottenere risultati migliori rispetto al filtro mediano, in quanto basta un singolo valore di sfondo su un totale di $w^2$ valori, consentendo a finestre più piccole, come quella in figura~\ref{fig:minimum}; basta quindi esattamente un filtro di minimo con $w$ uguale al diametro della stella più grande
+\begin{figure}[tbph]
+    \centering
+    \includegraphics[width=0.3\linewidth]{images/minimum}
+    \caption{In viola lo sfondo, in giallo la stella, di cui rosso il centro. Per rimuovere il pixel centrale tramite filtro di minimo, è richiesta una finestra grande quanto l'intero quadrante in figura.}
+    \label{fig:minimum}
+\end{figure}
+Anche se il bagliore viene rimosso a favore del colore dello sfondo, anche questo approccio presenta forti criticità:
+\begin{itemize}
+    \item \textbf{introduce sfocatura}, anche se la possibilità di scegliere finestre più piccole ne riduce l'effetto, soprattutto su immagini con stelle dal diametro contenuto;
+    \item \textbf{incupisce l'immagine}, considerando che per ogni area esaminata viene selezionato il valore di pixel più scuro. Possiamo pensare di correggere l'output, ma ovviamente questo non è semplice per un motivo fondamentale; le stelle nell'immagine originale alzano di tanto l'intensità media dell'immagine, per cui non possiamo semplicemente confrontare input e output, e va usato un approccio più appropriato. 
+\end{itemize}
+
+\subsection{Filtro di minimo con correzione tramite mediana e MAD}
+Media $\mu$ e deviazione standard $\sigma$ dell'immagine offrono metriche di intensità e contrasto relative all'immagine (come vediamo nella metrica SSIM). Tuttavia, sia $\mu$ che $\sigma$ risentono della presenza delle stelle nell'immagine, che sono dei veri e propri \textbf{outlier nell'istogramma dell'immagine}. 
+Sostituendo media con \textbf{mediana} e deviazione standard con deviazione mediana assoluta (MAD), otteniamo due metriche dall'interpretazione simile, ma che non soffre dalla presenza di outlier.
+La MAD misura la dispersione delle intensità dell'immagine rispetto alla mediana, annullando il peso di valori outlier, o in altre parole, del rumore impulsivo.
+Si calcola nel seguente modo:
+\begin{equation}
+    \mathrm{MAD}(I) = \mathrm{median}(|I(x,y) - \mathrm{median}(I)|).
+\end{equation}
+%
+Se oltre metà dell'immagine è coperta da stelle, questa metrica perde di senso, ma tendenzialmente siamo a posto. 
+Possiamo quindi applicare questa correzione:
+\begin{equation}
+    I'_{c} = (I' - \mathrm{median}(I'))\cdot\frac{\mathrm{MAD}(I)}{\mathrm{MAD}(I')} + \mathrm{median}(I).
+\end{equation}
+Ovviamente il calcolo della star mask va fatto con l'immagine pre-correzione e non post-correzione, infatti
+\begin{equation}
+    I' \neq I'_c  \implies I - I' \neq  I - I'_c.
+\end{equation}
+Operando su immagini RGB, quasi tutto è generalizzabile applicando lo stesso procedimento su tutti i canali, a meno del rapporto $\frac{\mathrm{MAD}(I)}{\mathrm{MAD}(I')}$. Questo infatti va preso uguale su tutti e tre i canali RGB; così non fosse, cambierebbe radicalmente il tono dell'immagine. Un esempio è fornito in figura \dt{QUA DOVREI METTERE UN ESEMPIO}
+
+\newpage 
+\section{Approccio con thresholding delle alte frequenze (best.py)}
+Applichiamo la seguente sequenza di passaggi, che motiveremo uno ad uno:
+\begin{enumerate}
+    \item Costruiamo un'\textbf{immagine gray-scale} $I_{\text{lum}}$ mediando i tre canali RGB a partire da $I$ (tecnicamente sbagliato ma una buona approssimazione della luminanza);
+    \item Calcoliamo lo \textbf{smoothing} $I_{\text{Gauss}}$ a partire da $I_{\text{lum}}$ tramite filtro Gaussiano, con $\sigma$ arbitraria;
+    \item Calcoliamo $I_{\text{hp}} = I_{\text{lum}} - I_{\text{Gauss}}$, che \textbf{isola le alte frequenze}, ossia le variazioni più rapide dell'immagine (come le stelle) e il rumore di fondo, e ignora i gradienti più lenti e gli oggetti più estesi;
+    \item  Calcoliamo la \textbf{mediana} di $I_{\text{hp}}$ per ottenere il valore del fondo del cielo;
+    \item \textbf{Approssimiamo la deviazione standard} del rumore usando la MAD, ossia:
+    \begin{equation}
+        \hat\sigma = \text{MAD} \cdot 1,4826; 
+    \end{equation}
+    \item Applichiamo una \textbf{sogliatura} su $I_{\text{hp}}$ basata sul seguente confronto
+    \begin{equation}
+        I_{\text{hp}}(x,y) > (\mathrm{median} + T \cdot \hat\sigma),
+    \end{equation}
+    con $T$ tipicamente $\sim 4/4.5$ per distinguere il rumore da altri oggetti\footnote{Assumiamo il rumore all'interno dell'immagine come rumore Gaussiano, e ricordiamo la \textbf{legge dei tre sigma}; con $T = 3$, i pixel ceh non eliminamo hanno probabilità di essere rumore gaussiano pari a $0,135\%$, con $T = 4$ hanno probabilità del $0,00317\%$. In altre parole, prendiamo gli outlier (luminosi) che statisticamente parlando non possono essere rumore.}. Il risultato sarà una \textbf{maschera binaria} con il valore 1 sui pixel che contengono le stelle e 0 dove non sono contenuti;
+    \item Si applica una \textbf{dilatazione morfologica} usando un oggetto strutturante a disco di raggio $r$ arbitrario per espandere i centri isolati e coprire del tutto le stelle. Attorno a ogni stella c'è un gradiente dovuto al bagliore, per cui va scelta una dimensione opportuna per coprirlo a dovere.
+    \item Si applica un \textbf{algoritmo di inpainting} a nostra discrezione su $I$ basandoci sulla maschera binaria ottenuta in precedenza.
+\end{enumerate}
+%
+Ogni passaggio filtra e isola gradualmente ciò che ci interessa rimuovere dall'immagine, in modo da costruire la maschera migliore per effettuare inpainting. È una tecnica che offre ottimi risultati, seppur richieda più parametri da gestire in maniera opportuna ($\sigma,\, r,\, T$). 
 \end{document}

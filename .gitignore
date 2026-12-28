@@ -1,6 +1,11 @@
+# for latex
+
 *.aux
 *.log
 *.out
 *.gz
 *.toc
 assets/private/*
+
+# for python
+*.pyc

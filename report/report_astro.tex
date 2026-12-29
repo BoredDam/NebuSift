@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-Nell'astrofotografia processare separatamente i corpi più luminosi (come le stelle) e i meno luminosi (come le nebulose) è fondamentale per consentire la miglior resa possibile dell'immagine; operare direttamente sull'immagine che li include entrambi rischia infatti di non consentirne l'opportuna visibilità (nascondere segnali poco intensi o saturare quelli già molto intensi). Si predilige quindi un primo passaggio di separazione in due layer separati, ossia un'immagine \textit{starless} e una \textit{star mask}. Nel contesto delle immagini di nebulose, chiameremo il task \textit{Star-Nebula Decomposition}. \dt{Studiamo poi alcuni approcci alla segmentazione delle immagini per estrarre le nebulose... }
+Nell'astrofotografia processare separatamente i corpi più luminosi (come le stelle) e i meno luminosi (come le nebulose) è fondamentale per consentire la miglior resa possibile dell'immagine; operare direttamente sull'immagine che li include entrambi rischia infatti di non consentirne l'opportuna visibilità di entrambe le tipologie di oggetti. Si predilige quindi un primo passaggio di separazione in due layer separati, uno contenente le stelle, ossia la \textit{star mask}, e un'immagine senza stelle, detta immagine \textit{starless}. Gli approcci più usati al giorno d'oggi sono basati su modelli di Deep Learning (StarNet2, StarXTerminator, etc.). Con questo lavoro si implementano alcuni approcci alternativi non basati su modelli di machine learning, confrontandoli poi con lo stato dell'arte ottenuto da StarNet2.
 \end{abstract}
 
 \newpage
